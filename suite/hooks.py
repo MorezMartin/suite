@@ -62,7 +62,10 @@ website_route_rules = [
     {"from_route": "/calendar/<path:app_path>", "to_route": "suite"},
 ]
 
-home_page = "suite"
+# Athena patch 19 : neutralise — la page d'accueil du site
+# doit venir des Website Settings (home-page), pas de l'app suite.
+# GATE-SUITE-HOMEPAGE-NEUTRALISE
+# home_page = "suite"
 
 # mail — website redirects
 website_redirects = [
