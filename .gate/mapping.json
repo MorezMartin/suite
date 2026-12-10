@@ -1,0 +1,596 @@
+{
+  "paquet": "patches-suite",
+  "repo": "MorezMartin/suite",
+  "branche_forge": "forge/patches-suite",
+  "base": {
+    "branche": "build/v16-mail",
+    "sha": "3b67ef50fb445769f7ba94018cae4e8ad375c120",
+    "source": "Dockerfile ARG APPS: suite|MorezMartin|frappe|build/v16-mail (vérifié par git ls-remote sur le fork)"
+  },
+  "contrat": {
+    "fichier": "/opt/data/workspaces/shared-code/.gate/criteria-patches-suite.md",
+    "sha256": "9a5fe0254a818515f175706cf0e5ed24cb93d7478159aba9e35b34f050b0bdff",
+    "doctrine_frere": {
+      "fichier": "/opt/data/workspaces/shared-code/.gate/criteria-patches-erpnext.md",
+      "sha256": "2d0e8062dd130b290838d4ca92f7c43788b530604e0eb764d1b7aa62bad215bd"
+    }
+  },
+  "referentiel_lecture_seule": "/opt/data/profiles/athena/cache/scratch/k8s-merge-79d/frappe/image",
+  "resume": {
+    "patchs_stubs_examines": 45,
+    "retenus_suite": 2,
+    "autre_paquet": 40,
+    "hors_perimetre": 3
+  },
+  "commits": [
+    {
+      "sha": "7ab7b0d",
+      "patch": "suite_mail_stubs.py",
+      "message": "fix(suite): suite_mail_stubs — import patch build (1/1)"
+    },
+    {
+      "sha": "99a58ee",
+      "patch": "suite_homepage_fix.py",
+      "message": "fix(suite): suite_homepage_fix — import patch build (1/1)"
+    }
+  ],
+  "ecarts_constates": [
+    "suite_cloud (frappe/suite_cloud@8168c14, develop) n'a plus de module suite_cloud/mail/doctype : au build, suite_mail_stubs.py produit donc 0 alias et 21 stubs passifs — répliqué tel quel (0 alias).",
+    "Les stubs suite_mail_* n'exposent pas de --check : rejouabilité vérifiée par ré-exécution du patcher (idempotence, 0 fichier créé) et par grep de l'entête d'identité.",
+    "suite_homepage_fix.py code en dur /home/frappe/frappe-bench/apps/suite/suite/hooks.py : rejeu via remap en mémoire de ce seul littéral (source du référentiel inchangé sur disque), worktree détaché à la base.",
+    "suite_website_user_guard_fix.py : non importé (multi-apps indivisible, cf. arbitrage)."
+  ],
+  "hors_champ": {
+    "note": "Scripts du référentiel non *_fix.py / non stubs, non traités par ce paquet",
+    "fichiers": [
+      "facturx.py",
+      "superpdp_provider.py",
+      "gevent_patch.py",
+      "einvoicing_failed_flow.py",
+      "check_assets.py",
+      "purge_asset_cache.py",
+      "rebuild_js.sh",
+      "Dockerfile*",
+      "tests/"
+    ]
+  },
+  "entrees": [
+    {
+      "fichier": "account_menu_dropdown_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "apps/frappe/frappe/templates/includes/navbar/navbar_login.html",
+        "apps/frappe/frappe/website/doctype/website_settings/website_settings.py",
+        "apps/frappe/frappe/www/logout.html",
+        "frappe/templates/includes/avatar_macro.html"
+      ],
+      "statut": "autre paquet",
+      "raison": "Aucune cible sous apps/suite/ — apps touchées : frappe."
+    },
+    {
+      "fichier": "calendar_like_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "apps/erpnext/erpnext/selling/doctype/sales_order/sales_order.py (argv Dockerfile l.292)"
+      ],
+      "statut": "autre paquet (erpnext)",
+      "raison": "Cible apps/erpnext/ (chemin passé en argv par le Dockerfile, l.292) — paquet patches-erpnext. Aucune cible apps/suite/."
+    },
+    {
+      "fichier": "cart_delivery_label_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "apps/webshop/webshop/templates/pages/cart.js",
+        "frappe/public/js/frappe/form/controls/base_control.js"
+      ],
+      "statut": "autre paquet",
+      "raison": "Aucune cible sous apps/suite/ — apps touchées : frappe, webshop."
+    },
+    {
+      "fichier": "checkout_address_return_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "apps/frappe/frappe/public/js/frappe/web_form/web_form.js",
+        "apps/frappe/frappe/website/doctype/web_form/web_form.py",
+        "apps/webshop/webshop/templates/includes/cart/address_card.html",
+        "apps/webshop/webshop/templates/includes/cart/address_picker_card.html",
+        "apps/webshop/webshop/templates/includes/cart/cart_address.html",
+        "apps/webshop/webshop/templates/pages/cart.js",
+        "apps/webshop/webshop/webshop/shopping_cart/cart.py",
+        "erpnext/utilities/web_form/addresses/addresses.js",
+        "frappe/public/js/frappe/web_form/web_form.js",
+        "frappe/web_form/web_form.py",
+        "webshop/templates/pages/cart.js"
+      ],
+      "statut": "autre paquet",
+      "raison": "Aucune cible sous apps/suite/ — apps touchées : erpnext, frappe, webshop."
+    },
+    {
+      "fichier": "checkout_billing_address_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "apps/webshop/webshop/webshop/shopping_cart/cart.py",
+        "erpnext/controllers/accounts_controller.py",
+        "frappe/image/shipping_address_free_fix.py"
+      ],
+      "statut": "autre paquet",
+      "raison": "Aucune cible sous apps/suite/ — apps touchées : erpnext, frappe, webshop."
+    },
+    {
+      "fichier": "contact_crm_dynamic_link_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "apps/crm/crm/api/contact.py",
+        "apps/crm/crm/hooks.py"
+      ],
+      "statut": "autre paquet",
+      "raison": "Aucune cible sous apps/suite/ — apps touchées : crm."
+    },
+    {
+      "fichier": "crm_bulk_delete_feedback_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "apps/crm/crm/api/doc.py",
+        "apps/crm/frontend/src/components/BulkDeleteLinkedDocModal.vue",
+        "apps/crm/frontend/src/components/DeleteLinkedDocModal.vue"
+      ],
+      "statut": "autre paquet",
+      "raison": "Aucune cible sous apps/suite/ — apps touchées : crm."
+    },
+    {
+      "fichier": "crm_deal_lead_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "apps/crm/crm/fcrm/doctype/crm_deal/crm_deal.py",
+        "crm/fcrm/doctype/crm_deal/crm_deal.py",
+        "crm/utils/__init__.py"
+      ],
+      "statut": "autre paquet",
+      "raison": "Aucune cible sous apps/suite/ — apps touchées : crm."
+    },
+    {
+      "fichier": "crm_deal_unlink_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "apps/crm/crm/deal_unlink.py",
+        "apps/crm/crm/hooks.py",
+        "crm/deal_unlink.py"
+      ],
+      "statut": "autre paquet",
+      "raison": "Aucune cible sous apps/suite/ — apps touchées : crm."
+    },
+    {
+      "fichier": "crm_lead_email_deal_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "apps/crm/crm/utils/__init__.py",
+        "crm/utils/__init__.py",
+        "frappe/email/receive.py"
+      ],
+      "statut": "autre paquet",
+      "raison": "Aucune cible sous apps/suite/ — apps touchées : crm, frappe."
+    },
+    {
+      "fichier": "crm_org_hierarchy_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "apps/crm/crm/permissions/org_hierarchy.py",
+        "crm/permissions/org_hierarchy.py"
+      ],
+      "statut": "autre paquet",
+      "raison": "Aucune cible sous apps/suite/ — apps touchées : crm."
+    },
+    {
+      "fichier": "crm_spam_chain_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "apps/crm/crm/deal_spam.py",
+        "apps/crm/crm/hooks.py",
+        "crm/deal_spam.py"
+      ],
+      "statut": "autre paquet",
+      "raison": "Aucune cible sous apps/suite/ — apps touchées : crm."
+    },
+    {
+      "fichier": "crm_unlink_api_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "apps/crm/crm/api/doc.py",
+        "crm/api/doc.py"
+      ],
+      "statut": "autre paquet",
+      "raison": "Aucune cible sous apps/suite/ — apps touchées : crm."
+    },
+    {
+      "fichier": "guest_cookie_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "apps/frappe/frappe/auth.py",
+        "frappe/auth.py"
+      ],
+      "statut": "autre paquet",
+      "raison": "Aucune cible sous apps/suite/ — apps touchées : frappe."
+    },
+    {
+      "fichier": "item_tax_map_v15_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "apps/erpnext/erpnext/stock/get_item_details.py"
+      ],
+      "statut": "autre paquet",
+      "raison": "Aucune cible sous apps/suite/ — apps touchées : erpnext."
+    },
+    {
+      "fichier": "link_title_fallback_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "apps/frappe/frappe/desk/search.py",
+        "frappe/desk/search.py"
+      ],
+      "statut": "autre paquet",
+      "raison": "Aucune cible sous apps/suite/ — apps touchées : frappe."
+    },
+    {
+      "fichier": "mail_locale_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "apps/mail/mail/stalwart/account.py"
+      ],
+      "statut": "hors-périmètre (app mail amont, hors des 4 paquets)",
+      "raison": "Cible l'app amont `mail` (frappe/mail), qui n'est pas un fork MorezMartin ni couverte par un paquet. Aucune cible apps/suite/."
+    },
+    {
+      "fichier": "open_count_perm_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "apps/frappe/frappe/desk/notifications.py"
+      ],
+      "statut": "autre paquet",
+      "raison": "Aucune cible sous apps/suite/ — apps touchées : frappe."
+    },
+    {
+      "fichier": "party_name_not_wiped_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "apps/erpnext/erpnext/public/js/utils/party.js",
+        "apps/erpnext/erpnext/selling/doctype/quotation/quotation.js",
+        "erpnext/public/js/utils/party.js",
+        "erpnext/selling/doctype/quotation/quotation.js"
+      ],
+      "statut": "autre paquet",
+      "raison": "Aucune cible sous apps/suite/ — apps touchées : erpnext."
+    },
+    {
+      "fichier": "party_name_query_reset_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "apps/erpnext/erpnext/selling/doctype/quotation/quotation.js",
+        "erpnext/selling/doctype/quotation/quotation.js",
+        "frappe/client.py"
+      ],
+      "statut": "autre paquet",
+      "raison": "Aucune cible sous apps/suite/ — apps touchées : erpnext, frappe."
+    },
+    {
+      "fichier": "payment_request_email_portal_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "apps/erpnext/.../payment_request.py",
+        "apps/erpnext/erpnext/accounts/doctype/payment_request/payment_request.py"
+      ],
+      "statut": "autre paquet",
+      "raison": "Aucune cible sous apps/suite/ — apps touchées : erpnext."
+    },
+    {
+      "fichier": "payment_request_portal_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "apps/erpnext/erpnext/accounts/doctype/payment_request/payment_request.py",
+        "frappe/__init__.py",
+        "frappe/app.py",
+        "frappe/exceptions.py"
+      ],
+      "statut": "autre paquet",
+      "raison": "Aucune cible sous apps/suite/ — apps touchées : erpnext, frappe."
+    },
+    {
+      "fichier": "payment_request_subs_portal_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "apps/erpnext/erpnext/accounts/doctype/payment_request/payment_request.py"
+      ],
+      "statut": "autre paquet",
+      "raison": "Aucune cible sous apps/suite/ — apps touchées : erpnext."
+    },
+    {
+      "fichier": "payment_terms_cf_france_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "apps/erpnext_france/erpnext_france/fixtures/custom_field.js",
+        "erpnext_france/erpnext_france/fixtures/custom_field.js",
+        "frappe/model/document.py"
+      ],
+      "statut": "autre paquet",
+      "raison": "Aucune cible sous apps/suite/ — apps touchées : erpnext_france, frappe."
+    },
+    {
+      "fichier": "payment_terms_delivery_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "apps/erpnext/erpnext/accounts/doctype/payment_schedule/payment_schedule.js",
+        "apps/erpnext/erpnext/accounts/doctype/payment_term/payment_term.js",
+        "apps/erpnext/erpnext/controllers/accounts_controller.py",
+        "apps/erpnext_france/erpnext_france/controllers/party.py",
+        "apps/erpnext_france/erpnext_france/public/js/purchase_invoice.js",
+        "apps/erpnext_france/erpnext_france/public/js/quotation.js",
+        "apps/erpnext_france/erpnext_france/public/js/sales_invoice.js",
+        "apps/erpnext_france/erpnext_france/public/js/sales_order.js",
+        "erpnext/controllers/accounts_controller.py",
+        "frappe/model/document.py"
+      ],
+      "statut": "autre paquet",
+      "raison": "Aucune cible sous apps/suite/ — apps touchées : erpnext, erpnext_france, frappe."
+    },
+    {
+      "fichier": "perm_cond_parens_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "apps/frappe/frappe/desk/reportview.py",
+        "frappe/desk/reportview.py"
+      ],
+      "statut": "autre paquet",
+      "raison": "Aucune cible sous apps/suite/ — apps touchées : frappe."
+    },
+    {
+      "fichier": "quotation_party_name_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "frappe/client.py"
+      ],
+      "statut": "autre paquet",
+      "raison": "Aucune cible sous apps/suite/ — apps touchées : frappe."
+    },
+    {
+      "fichier": "quotation_url_encode_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "apps/crm/crm/fcrm/doctype/erpnext_crm_settings/erpnext_crm_settings.py"
+      ],
+      "statut": "autre paquet",
+      "raison": "Aucune cible sous apps/suite/ — apps touchées : crm."
+    },
+    {
+      "fichier": "quotation_url_order_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "apps/crm/crm/fcrm/doctype/erpnext_crm_settings/erpnext_crm_settings.py"
+      ],
+      "statut": "autre paquet",
+      "raison": "Aucune cible sous apps/suite/ — apps touchées : crm."
+    },
+    {
+      "fichier": "sales_order_hr_sort_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "apps/hrms/hrms/hr/report/sales_order_hr/sales_order_hr.py"
+      ],
+      "statut": "autre paquet",
+      "raison": "Aucune cible sous apps/suite/ — apps touchées : hrms."
+    },
+    {
+      "fichier": "search_link_perm_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "apps/frappe/frappe/client.py",
+        "apps/frappe/frappe/desk/search.py"
+      ],
+      "statut": "autre paquet",
+      "raison": "Aucune cible sous apps/suite/ — apps touchées : frappe."
+    },
+    {
+      "fichier": "session_expired_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "frappe/public/js/frappe/request.js"
+      ],
+      "statut": "autre paquet",
+      "raison": "Aucune cible sous apps/suite/ — apps touchées : frappe."
+    },
+    {
+      "fichier": "shipping_address_free_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "apps/erpnext/erpnext/controllers/accounts_controller.py",
+        "apps/erpnext/erpnext/public/js/queries.js",
+        "apps/erpnext/erpnext/public/js/utils/sales_common.js",
+        "apps/erpnext/erpnext/selling/doctype/quotation/quotation.js"
+      ],
+      "statut": "autre paquet",
+      "raison": "Aucune cible sous apps/suite/ — apps touchées : erpnext."
+    },
+    {
+      "fichier": "so_timesheet_sort_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "apps/erpnext/erpnext/selling/doctype/sales_order_timesheet_detail/sales_order_timesheet_detail.py",
+        "erpnext/selling/doctype/sales_order_timesheet_detail/sales_order_timesheet_detail.py"
+      ],
+      "statut": "autre paquet",
+      "raison": "Aucune cible sous apps/suite/ — apps touchées : erpnext."
+    },
+    {
+      "fichier": "stripe_checkout_swap_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "apps/payments/payments/templates/pages/stripe_checkout.py"
+      ],
+      "statut": "autre paquet",
+      "raison": "Aucune cible sous apps/suite/ — apps touchées : payments."
+    },
+    {
+      "fichier": "suite_homepage_fix.py",
+      "dockerfile": "Dockerfile COPY l.199 / exec l.250",
+      "type": "patcher",
+      "cibles": [
+        "apps/suite/suite/hooks.py"
+      ],
+      "statut": "retenu (suite)",
+      "raison": "Neutralise (commentaire) home_page = \"suite\" : la résolution des hooks dans frappe/website/utils.py::_get_home_page() précède Website Settings et détourne / et les retours post-login vers /suite, inaccessible au Guest (boutique inatteignable). 1 ligne d'affectation, idempotent.",
+      "commit": "99a58ee",
+      "marqueur_gate": "GATE-SUITE-HOMEPAGE-NEUTRALISE",
+      "effets": {
+        "fichiers_modifies": 1,
+        "lignes": 4
+      },
+      "rejeu": "--check absent : rejeu du patcher source sur worktree détaché à la base 3b67ef5 (chemin HOOKS absolu du bench remappé en mémoire, source intact) ; diff produit == diff commité ; 2e passage = \"deja applique\" exit 0 + git status propre"
+    },
+    {
+      "fichier": "suite_website_user_guard_fix.py",
+      "dockerfile": "Dockerfile COPY l.223 / exec l.439",
+      "type": "patcher",
+      "cibles": [
+        "apps/suite/suite/suite_core/desk_access.py (nouveau)",
+        "apps/suite/suite/hooks.py",
+        "apps/suite/suite/www/suite.py",
+        "apps/suite/suite/api/account.py",
+        "apps/frappe/frappe/apps.py"
+      ],
+      "statut": "autre paquet (frappe) — non importé, reporté à l'arbitre",
+      "raison": "Patcher indivisible multi-apps : 4 fichiers sous apps/suite/ + apps/frappe/frappe/apps.py (get_default_path) dans le MÊME script, une seule unité idempotente (grep GATE-WEBSITE-USER-SUITE et assert final sur les 3 fichiers). AC2 interdit d'importer ici un effet ciblant hors apps/suite/ ; le scinder imposerait de modifier le patcher source (interdit). Importé par le paquet frappe ou traité en geste unique par l'arbitre.",
+      "marqueur_gate": "GATE-WEBSITE-USER-SUITE",
+      "arbitrage": "À l'arbitre : ce correctif build 77 est le seul consommateur de la garde Website User ; les 4 effets suite (desk_access.py, hooks.has_permission/before_request, www/suite.py 403, api/account.py 403) n'ont de sens qu'avec apps/frappe/frappe/apps.py::get_default_path(). Non importé ici = la garde reste absente du fork suite."
+    },
+    {
+      "fichier": "timesheet_location_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "apps/erpnext/erpnext/projects/doctype/timesheet/timesheet.js",
+        "apps/erpnext/erpnext/projects/doctype/timesheet_detail/timesheet_detail.js"
+      ],
+      "statut": "autre paquet",
+      "raison": "Aucune cible sous apps/suite/ — apps touchées : erpnext."
+    },
+    {
+      "fichier": "uom_star_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "apps/erpnext/erpnext/templates/print_formats/includes/item_table_qty.html"
+      ],
+      "statut": "autre paquet",
+      "raison": "Aucune cible sous apps/suite/ — apps touchées : erpnext."
+    },
+    {
+      "fichier": "webshop_delivery_date_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "apps/webshop/webshop/templates/pages/cart.js",
+        "apps/webshop/webshop/webshop/shopping_cart/cart.py"
+      ],
+      "statut": "autre paquet",
+      "raison": "Aucune cible sous apps/suite/ — apps touchées : webshop."
+    },
+    {
+      "fichier": "webshop_place_order_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "apps/webshop/webshop/webshop/shopping_cart/cart.py",
+        "erpnext/crm/doctype/lead/lead.py"
+      ],
+      "statut": "autre paquet",
+      "raison": "Aucune cible sous apps/suite/ — apps touchées : erpnext, webshop."
+    },
+    {
+      "fichier": "website_party_relink_fix.py",
+      "dockerfile": "voir Dockerfile (exec sans COPY propre)",
+      "type": "patcher",
+      "cibles": [
+        "apps/erpnext/erpnext/portal/utils.py",
+        "frappe/core/doctype/user/user.py",
+        "frappe/image/website_party_relink_fix.py"
+      ],
+      "statut": "autre paquet",
+      "raison": "Aucune cible sous apps/suite/ — apps touchées : erpnext, frappe."
+    },
+    {
+      "fichier": "suite_mail_stubs.py",
+      "dockerfile": "Dockerfile COPY l.56 / exec l.246",
+      "type": "stub",
+      "cibles": [
+        "apps/suite/suite/mail/doctype/<dt>/__init__.py",
+        "apps/suite/suite/mail/doctype/<dt>/<dt>.py"
+      ],
+      "statut": "retenu (suite)",
+      "raison": "Stub copie : génère les 21 modules python des DocTypes v15 fantômes du module suite.mail retirés en v16 (mail_region, mail_group, mail_credential, mail_domain, stalwart_node, tls_report*, dmarc_report*, egress_ip_pool*, mailing_list_recipient, mail_send_usage, mail_address_alias, mail_quota, mail_domain_dns_record, mail_store, mail_group_member, stalwart_cluster). Sans eux, bench migrate et install-app mail échouent en \"No module named 'suite.mail.doctype.<x>'\". Effets strictement sous apps/suite/.",
+      "commit": "7ab7b0d",
+      "marqueur_gate": null,
+      "effets": {
+        "fichiers_crees": 42,
+        "modules_stub": 21,
+        "alias_suite_cloud": 0
+      },
+      "rejeu": "rejeu du patcher source avec argv[1]=<apps reconstitué> (suite + suite_cloud frappe/suite_cloud@8168c14) ; idempotence = 0 fichier créé au 2e passage + git status propre",
+      "marqueur_identite": "stub build: DocType v15 fantome"
+    },
+    {
+      "fichier": "suite_cloud_mail_stubs.py",
+      "dockerfile": "Dockerfile COPY l.57 / exec l.247",
+      "type": "stub",
+      "cibles": [
+        "apps/suite_cloud/suite_cloud/mail/doctype/{user_settings,mail_settings,mail_agent,mail_agent_job,mail_agent_job_log,mail_agent_job_runner,out_of_office}"
+      ],
+      "statut": "hors-périmètre (apps/suite_cloud, non forkable)",
+      "raison": "Stub copie dont 100% des écritures vont dans apps/suite_cloud/ (aucune sous apps/suite/) : suite_cloud n'est pas un fork MorezMartin (upstream frappe/frappe, develop) et ne doit pas être forké.",
+      "marqueur_gate": null
+    },
+    {
+      "fichier": "suite_mail_reverse_stubs.py",
+      "dockerfile": "Dockerfile COPY l.58 / exec l.248",
+      "type": "stub",
+      "cibles": [
+        "apps/suite_cloud/suite_cloud/mail/doctype/<dt>/<dt>.py (alias -> suite.mail.doctype.<dt>)"
+      ],
+      "statut": "hors-périmètre (apps/suite_cloud, non forkable)",
+      "raison": "Stub alias inversé : écrit uniquement dans apps/suite_cloud/, en lisant apps/suite/. Aucune écriture sous apps/suite/ -> aucun effet à importer ici ; dépend de l'existence des contrôleurs apps/suite/ (déjà présents dans le fork).",
+      "marqueur_gate": null
+    }
+  ]
+}
