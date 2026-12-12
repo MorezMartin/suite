@@ -1,12 +1,14 @@
-"""The site's mail directory as Suite Cloud holds it.
+"""The site's mail directory as the app that owns it holds it.
 
-Accounts, groups, mailing lists and domains are identified by their addresses. Everything here
-goes through the Suite Cloud client; nothing touches the cluster directly.
+Accounts, groups, mailing lists and domains are identified by their addresses. A site whose
+tenant has a Mail Tenant calls Mailroom itself (suite/mail/mailroom.py); the others go through
+the Suite Cloud client, as they always have. Nothing here touches the cluster directly.
 """
 
 import frappe
 from frappe import _
 
+from suite.mail import mailroom
 from suite.mail.suite_cloud import SuiteCloudUnavailableError, get_client, is_suite_cloud_configured
 from suite.mail.utils import log_mail_error
 from suite.mail.utils.user import get_account_email
@@ -23,8 +25,11 @@ INDEX_KEEP = 24 * 3600  # the last good index stays this long to cover a refresh
 
 
 def get_domains() -> list[dict]:
-    """The site's domains, read from Suite Cloud on every call so the dashboard is never stale."""
+    """The site's domains, read from the app that owns them on every call so the dashboard is
+    never stale: Mailroom when this site has its own Mail Tenant, Suite Cloud otherwise."""
 
+    if mailroom.has_mailroom_credentials():
+        return mailroom.get_domains()
     return get_client().call("mail.domains.list_domains")
 
 
@@ -111,6 +116,8 @@ def get_account_metadata() -> dict:
 
 
 def account_exists(email: str) -> bool:
+    if mailroom.has_mailroom_credentials():
+        return mailroom.account_exists(email)
     try:
         get_client().call("mail.accounts.get_account", email=email)
     except frappe.DoesNotExistError:
@@ -135,6 +142,19 @@ def create_account(
     ``disable_receiving`` makes it send-only: mail addressed to it bounces back to the sender.
     """
 
+    if mailroom.has_mailroom_credentials():
+        return mailroom.create_account(
+            email=email,
+            password=password,
+            display_name=display_name,
+            aliases=aliases,
+            groups=groups,
+            mailing_lists=mailing_lists,
+            disk_quota_gb=disk_quota_gb,
+            locale=locale,
+            time_zone=time_zone,
+            disable_receiving=disable_receiving,
+        )
     return get_client().call(
         "mail.accounts.create_account",
         email=email,
@@ -155,6 +175,8 @@ def update_password(user: str | None = None, new_password: str | None = None) ->
 
     if not user or not new_password:
         frappe.throw(_("User and new password are required to update the mail password."))
+    if mailroom.has_mailroom_credentials():
+        return mailroom.update_password(user, new_password)
     if email := get_account_email(user):
         get_client().call("mail.accounts.set_password", email=email, password=new_password)
 
@@ -167,6 +189,8 @@ def delete_account(user: str) -> None:
 
 
 def delete_account_by_email(email: str) -> None:
+    if mailroom.has_mailroom_credentials():
+        return mailroom.delete_account_by_email(email)
     try:
         get_client().call("mail.accounts.delete_account", email=email)
     except frappe.DoesNotExistError:
@@ -176,6 +200,8 @@ def delete_account_by_email(email: str) -> None:
 def set_account_enabled(user: str, enabled: bool) -> None:
     """Locks or unlocks the user's mail account; a locked one keeps receiving mail."""
 
+    if mailroom.has_mailroom_credentials():
+        return mailroom.set_account_enabled(user, enabled)
     if email := get_account_email(user):
         get_client().call("mail.accounts.set_account_enabled", email=email, enabled=bool(enabled))
 
