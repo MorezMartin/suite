@@ -5,6 +5,7 @@ classes, ``throw``, ``log_error`` and ``local``. A stub stands in for it there, 
 own Frappe is used when the tests run inside a bench.
 """
 
+import importlib
 import json
 import re
 import sys
@@ -337,3 +338,73 @@ def test_a_site_without_a_mailroom_url_says_so(monkeypatch):
 
     with pytest.raises(frappe.ValidationError):
         mailroom.get_client()
+
+
+SUITE_CLOUD_DOMAINS = [{"domain": "acme.test", "enabled": True, "is_verified": True}]
+
+
+class _SuiteCloudStub:
+    """The Suite Cloud client as the mail directory reaches it: it records what it is asked."""
+
+    def __init__(self):
+        self.calls: list[tuple[str, dict]] = []
+
+    def call(self, method, **kwargs):
+        self.calls.append((method, kwargs))
+        return SUITE_CLOUD_DOMAINS
+
+
+def _directory_with_its_services_stubbed(monkeypatch):
+    """``suite.mail.directory`` behind the same stubs: the modules it imports need a bench."""
+
+    utils = types.ModuleType("suite.mail.utils")
+    utils.log_mail_error = lambda message=None: None
+    user = types.ModuleType("suite.mail.utils.user")
+    user.get_account_email = lambda user=None: None
+    utils.user = user
+    monkeypatch.setitem(sys.modules, "suite.mail.utils", utils)
+    monkeypatch.setitem(sys.modules, "suite.mail.utils.user", user)
+    monkeypatch.delitem(sys.modules, "suite.mail.directory", raising=False)
+
+    return importlib.import_module("suite.mail.directory")
+
+
+@pytest.mark.parametrize(
+    "settings",
+    [None, {}, {"mail_tenant": TENANT, "mail_tenant_secret": None}],
+    ids=["no-settings", "no-mail-tenant", "no-secret"],
+)
+def test_a_site_without_a_mail_tenant_reads_its_domains_from_suite_cloud(monkeypatch, settings):
+    """Non-regression: Mailroom stays silent unless the tenant has both a Mail Tenant and its
+    secret, so a site it does not host keeps the Suite Cloud directory it always had."""
+
+    directory = _directory_with_its_services_stubbed(monkeypatch)
+    suite_cloud = _SuiteCloudStub()
+    monkeypatch.setattr(mailroom, "get_mail_settings", lambda: settings)
+    monkeypatch.setattr(mailroom, "get_domains", lambda: pytest.fail("Mailroom must not be called"))
+    monkeypatch.setattr(directory, "get_client", lambda: suite_cloud)
+
+    assert mailroom.has_mailroom_credentials() is False
+    assert directory.get_domains() == SUITE_CLOUD_DOMAINS
+    assert suite_cloud.calls == [("mail.domains.list_domains", {})]
+
+
+def test_settings_suite_cloud_refuses_to_report_still_keep_the_suite_cloud_path(monkeypatch):
+    """``tenant.get_mail_settings`` failing is an ordinary site as far as the shim goes: it reads
+    it as "no Mail Tenant" rather than turning a Mailroom-less site's directory into an error."""
+
+    directory = _directory_with_its_services_stubbed(monkeypatch)
+    suite_cloud = _SuiteCloudStub()
+    suite_cloud_api = sys.modules["suite.mail.suite_cloud"]
+
+    def refuse(*args, **kwargs):
+        raise RuntimeError("suite cloud could not answer")
+
+    monkeypatch.setattr(suite_cloud_api, "is_suite_cloud_configured", lambda raise_exception=False: True)
+    monkeypatch.setattr(suite_cloud_api, "get_client", lambda: types.SimpleNamespace(call=refuse))
+    monkeypatch.setattr(mailroom, "get_domains", lambda: pytest.fail("Mailroom must not be called"))
+    monkeypatch.setattr(directory, "get_client", lambda: suite_cloud)
+
+    assert mailroom.has_mailroom_credentials() is False
+    assert directory.get_domains() == SUITE_CLOUD_DOMAINS
+    assert suite_cloud.calls == [("mail.domains.list_domains", {})]
